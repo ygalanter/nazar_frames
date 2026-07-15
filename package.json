@@ -1,0 +1,302 @@
+{
+  "name": "nazar_frames",
+  "author": "Yuriy Galanter",
+  "version": "3.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.0.10"
+  },
+  "pebble": {
+    "displayName": "Meyer Objects",
+    "uuid": "46db986a-44f3-4c63-91da-b1b1f4fd74e7",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [
+      "ShowSecondHand",
+      "DigitalWatch"
+    ],
+    "resources": {
+      "media": [
+        {
+          "file": "images/menu.png",
+          "menuIcon": true,
+          "name": "IMAGE_MENU",
+          "type": "png"
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XS",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 33,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_S",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 37,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_M",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 41,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_L",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 45,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 49,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XXL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 53,
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XS",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 37,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_S",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 42,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_M",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 46,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_L",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 50,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 55,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XXL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 59,
+          "targetPlatforms": [
+            "chalk"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XS",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 47,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_S",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 53,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_M",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 59,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_L",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 65,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 70,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XXL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 75,
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XS",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 55,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_S",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 62,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_M",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 69,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_L",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 75,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 81,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "file": "fonts/time.ttf",
+          "name": "FONT_TIME_XXL",
+          "type": "font",
+          "characterRegex": "[0-9:]",
+          "pixelHeight": 87,
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        }
+      ]
+    }
+  }
+}
