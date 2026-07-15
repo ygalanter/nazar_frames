@@ -1,17 +1,15 @@
-// keys coming from JS
-#define KEY_DIGITAL_WATCH 1
-#define KEY_SHOW_SECOND_HAND 2
+// persistent storage keys (separate namespace from AppMessage/Clay keys)
+#define PERSIST_KEY_IS_DIGITAL_WATCH_DISPLAYED 0
+#define PERSIST_KEY_DIGITAL_WATCH 1
+#define PERSIST_KEY_SHOW_SECOND_HAND 2
 
-// store whether digital screen currentlt displayed  
-#define KEY_IS_DIGITAL_WATCH_DISPLAYED 0  
-  
-// Types of digital screen display/persitance
+// Types of digital screen display/persistence
 #define KEY_DIGITAL_WATCH_NORMAL 0
 #define KEY_DIGITAL_WATCH_STICKY 1
-#define KEY_DIGITAL_WATCH_DISABLED 2  
-  
+#define KEY_DIGITAL_WATCH_DISABLED 2
+
 #include "simple_analog.h"
-#include "info.h"  
+#include "info.h"
 
 #include "pebble.h"
 
@@ -76,17 +74,20 @@ static void hands_update_proc(Layer *layer, GContext *ctx) {
     gpath_draw_outline(ctx, second_arrow);
   }
   
-  // dot in the middle 
+  // dot in the middle, scaled to screen size like the hands
+  int16_t screen_dim = bounds.size.w < bounds.size.h ? bounds.size.w : bounds.size.h;
+  GPoint dot_center = GPoint(bounds.size.w / 2, bounds.size.h / 2);
+
   #ifdef PBL_COLOR
     graphics_context_set_fill_color(ctx, GColorRed);
-    graphics_fill_circle(ctx, GPoint(bounds.size.w / 2, bounds.size.h / 2) , 8);
+    graphics_fill_circle(ctx, dot_center, (screen_dim * 8) / HAND_BASE_SCREEN_DIM);
     graphics_context_set_fill_color(ctx, GColorDarkCandyAppleRed);
-    graphics_fill_circle(ctx, GPoint(bounds.size.w / 2, bounds.size.h / 2) , 3);
+    graphics_fill_circle(ctx, dot_center, (screen_dim * 3) / HAND_BASE_SCREEN_DIM);
   #else
     graphics_context_set_fill_color(ctx, GColorWhite);
-    graphics_fill_circle(ctx, GPoint(bounds.size.w / 2, bounds.size.h / 2) , 4);
-  #endif   
-  
+    graphics_fill_circle(ctx, dot_center, (screen_dim * 4) / HAND_BASE_SCREEN_DIM);
+  #endif
+
 }
 
 static void handle_minute_tick(struct tm *tick_time, TimeUnits units_changed) {
@@ -99,41 +100,46 @@ static void handle_minute_tick(struct tm *tick_time, TimeUnits units_changed) {
 
 
 
+// Clay may send a tuple as an int (toggle) or a cstring (select) depending
+// on the input type, so accept either instead of assuming one.
+static int tuple_to_int(Tuple *t) {
+  if (t->type == TUPLE_CSTRING) {
+    return atoi(t->value->cstring);
+  }
+  return (int)t->value->int32;
+}
+
 static void in_recv_handler(DictionaryIterator *iterator, void *context) {
   Tuple *t = dict_read_first(iterator);
 
   while (t)  {
-    
-    switch(t->key)    {
 
-      case KEY_SHOW_SECOND_HAND:
+    if (t->key == MESSAGE_KEY_ShowSecondHand) {
+
         tick_timer_service_unsubscribe();
-      
-        if (t->value->int8 == 1) {
-           tick_timer_service_subscribe(SECOND_UNIT, handle_minute_tick);  
-           persist_write_bool(KEY_SHOW_SECOND_HAND, true);
+
+        if (tuple_to_int(t) == 1) {
+           tick_timer_service_subscribe(SECOND_UNIT, handle_minute_tick);
+           persist_write_bool(PERSIST_KEY_SHOW_SECOND_HAND, true);
            bShowSecondHand = true;
         } else {
-           tick_timer_service_subscribe(MINUTE_UNIT, handle_minute_tick);  
-           persist_write_bool(KEY_SHOW_SECOND_HAND, false);
+           tick_timer_service_subscribe(MINUTE_UNIT, handle_minute_tick);
+           persist_write_bool(PERSIST_KEY_SHOW_SECOND_HAND, false);
            bShowSecondHand = false;
         }
-        break;
-      
-      case KEY_DIGITAL_WATCH:
-      
-         iDigitalWatch = t->value->int8;
-         persist_write_int(KEY_DIGITAL_WATCH, iDigitalWatch);
-        
+
+    } else if (t->key == MESSAGE_KEY_DigitalWatch) {
+
+         iDigitalWatch = tuple_to_int(t);
+         persist_write_int(PERSIST_KEY_DIGITAL_WATCH, iDigitalWatch);
+
          if ((iDigitalWatch == KEY_DIGITAL_WATCH_NORMAL || iDigitalWatch == KEY_DIGITAL_WATCH_DISABLED) && bInfoDisplayed) {
             hide_info();
             bInfoDisplayed = false;
          }
-      
-        break;
-   
-    }    
-    
+
+    }
+
     t = dict_read_next(iterator);
   
   }
@@ -215,29 +221,26 @@ static void init(void) {
   });
 
 
-  // init hand paths
+  // init hand paths, scaled to this platform's screen size
+  Layer *window_layer = window_get_root_layer(window);
+  GRect bounds = layer_get_bounds(window_layer);
+
+  build_hand_paths(bounds);
   minute_arrow = gpath_create(&MINUTE_HAND_POINTS);
   hour_arrow = gpath_create(&HOUR_HAND_POINTS);
   second_arrow = gpath_create(&SECOND_HAND_POINTS);
-  
-  Layer *window_layer = window_get_root_layer(window);
-  GRect bounds = layer_get_bounds(window_layer);
+
   GPoint center = grect_center_point(&bounds);
-  
-  //correction
-  #ifndef PBL_COLOR
-    center.y += 6;
-  #endif  
-    
+
   gpath_move_to(minute_arrow, center);
   gpath_move_to(hour_arrow, center);
   gpath_move_to(second_arrow, center);
   
   app_message_register_inbox_received((AppMessageInboxReceived) in_recv_handler);
-  app_message_open(app_message_inbox_size_maximum(), app_message_outbox_size_maximum());
-  
- 
-  bShowSecondHand = persist_read_bool(KEY_SHOW_SECOND_HAND);
+  app_message_open(64, 16);
+
+
+  bShowSecondHand = persist_read_bool(PERSIST_KEY_SHOW_SECOND_HAND);
   if (bShowSecondHand) {
     tick_timer_service_subscribe(SECOND_UNIT, handle_minute_tick);
   } else {
@@ -250,8 +253,8 @@ static void init(void) {
   window_stack_push(window, true);
   
   // restore state we were in before watch unloaded (only in "sticky digital" mode)
-  iDigitalWatch = persist_read_bool(KEY_DIGITAL_WATCH);
-  bInfoDisplayed = persist_read_bool(KEY_IS_DIGITAL_WATCH_DISPLAYED);
+  iDigitalWatch = persist_read_int(PERSIST_KEY_DIGITAL_WATCH);
+  bInfoDisplayed = persist_read_bool(PERSIST_KEY_IS_DIGITAL_WATCH_DISPLAYED);
   if (iDigitalWatch == KEY_DIGITAL_WATCH_STICKY && bInfoDisplayed) {
      show_info();
   }
@@ -264,7 +267,7 @@ static void deinit(void) {
   
   // remember what state we were in when watch unloaded (only in "sticky digital" mode)
   if (iDigitalWatch == KEY_DIGITAL_WATCH_STICKY) {
-    persist_write_bool(KEY_IS_DIGITAL_WATCH_DISPLAYED, bInfoDisplayed);
+    persist_write_bool(PERSIST_KEY_IS_DIGITAL_WATCH_DISPLAYED, bInfoDisplayed);
   }
   
   if (app_timer != NULL) {
